@@ -1,0 +1,4 @@
+-r requirements-dev.txt
+langgraph>=1,<2
+mcp>=1.20,<2
+langsmith>=0.4,<1

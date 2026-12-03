@@ -1,0 +1,5 @@
+# Optional integrations, not necessary to run the dashboard.
+-r requirements.txt
+sentence-transformers>=3,<6
+faiss-cpu>=1.9,<2
+mcp>=1.20,<2

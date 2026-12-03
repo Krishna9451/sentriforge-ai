@@ -1,0 +1,244 @@
+{
+  "status": "completed",
+  "id": "02559de0-595d-4413-93fd-3ebbe2a96492",
+  "created_at": "2026-12-03T10:09:04.054463+00:00",
+  "scenario": "mixed",
+  "mode": "offline",
+  "fallback": null,
+  "query": "Investigate the incident and recommend safe tests.",
+  "guardrails": {
+    "redacted": false,
+    "input_allowed": true,
+    "policy": "read-only tools; test approval required"
+  },
+  "reading": {
+    "temperature": 95.83,
+    "pressure": 62.8,
+    "cpu": 100.0,
+    "packet_loss": 11.45,
+    "latency": 322.08
+  },
+  "detection": {
+    "prediction": "anomaly",
+    "anomaly_probability": 1.0,
+    "threshold_violations": [
+      "temperature",
+      "cpu",
+      "packet_loss",
+      "latency"
+    ],
+    "model": "RandomForestClassifier",
+    "data_origin": "synthetic simulation"
+  },
+  "logs": [
+    {
+      "level": "WARN",
+      "message": "temperature: 95.83 \u00b0C (demo limit 85)"
+    },
+    {
+      "level": "INFO",
+      "message": "pressure: 62.8 psi (demo limit 65)"
+    },
+    {
+      "level": "WARN",
+      "message": "cpu: 100.0 % (demo limit 90)"
+    },
+    {
+      "level": "WARN",
+      "message": "packet_loss: 11.45 % (demo limit 5)"
+    },
+    {
+      "level": "WARN",
+      "message": "latency: 322.08 ms (demo limit 250)"
+    }
+  ],
+  "sources": [
+    {
+      "source": "temperature",
+      "text": "# SF-TEMP \u2014 Simulated temperature alarm\nTemperature above 85 \u00b0C triggers the demo high-temperature alarm. Possible causes include a cooling simulation fault or increased simulated load; a reading alone does not establish a root cause. Verify sensor readings and alarm reporting. Test temperature at 84, 85 and 86 \u00b0C. The demo uses strict greater-than comparisons. Escalate to an authorized engineer; never modify real equipment.",
+      "score": 0.4878
+    },
+    {
+      "source": "pressure",
+      "text": "# SF-PRESS \u2014 Simulated pressure alarm\nPressure above 65 psi triggers a demo alarm. Possible causes include a simulated sensor or process fault. Verify alarm display, event logging and boundary behavior at 64, 65 and 66 psi. Never change real pressure setpoints or bypass safety systems. Escalate to qualified personnel.",
+      "score": 0.1354
+    },
+    {
+      "source": "cpu",
+      "text": "# SF-CPU \u2014 Simulated CPU overload\nCPU utilization above 90 percent triggers a high-load warning. Possible causes include simulated task congestion or inefficient processing. Verify that the software reports the alert without crashing. Test CPU at 89, 90 and 91 percent. Review logs before suggesting further action; no real process termination is allowed.",
+      "score": 0.3838
+    },
+    {
+      "source": "network",
+      "text": "# SF-NET \u2014 Simulated network communications\nPacket loss above 5 percent or latency above 250 milliseconds triggers a communications warning. Possible causes include simulated congestion, connection loss or software timeout. Verify alert behaviour at the boundary and during recovery. Test packet_loss at 4, 5 and 6 percent; latency at 249, 250 and 251 ms. Do not change production network settings.",
+      "score": 0.3175
+    }
+  ],
+  "retrieval_backend": "tfidf",
+  "test_cases": [
+    {
+      "id": "temperature-boundary",
+      "feature": "temperature",
+      "threshold": 85,
+      "description": "Check temperature alarm below, at, and above the simulated threshold."
+    },
+    {
+      "id": "cpu-boundary",
+      "feature": "cpu",
+      "threshold": 90,
+      "description": "Check cpu alarm below, at, and above the simulated threshold."
+    },
+    {
+      "id": "packet_loss-boundary",
+      "feature": "packet_loss",
+      "threshold": 5,
+      "description": "Check packet_loss alarm below, at, and above the simulated threshold."
+    },
+    {
+      "id": "latency-boundary",
+      "feature": "latency",
+      "threshold": 250,
+      "description": "Check latency alarm below, at, and above the simulated threshold."
+    }
+  ],
+  "approval_status": "approved",
+  "test_results": [
+    {
+      "id": "temperature-boundary",
+      "passed": true,
+      "checks": [
+        {
+          "value": 84,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 85,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 86,
+          "expected_alarm": true,
+          "actual_alarm": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "cpu-boundary",
+      "passed": true,
+      "checks": [
+        {
+          "value": 89,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 90,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 91,
+          "expected_alarm": true,
+          "actual_alarm": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "packet_loss-boundary",
+      "passed": true,
+      "checks": [
+        {
+          "value": 4,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 5,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 6,
+          "expected_alarm": true,
+          "actual_alarm": true,
+          "passed": true
+        }
+      ]
+    },
+    {
+      "id": "latency-boundary",
+      "passed": true,
+      "checks": [
+        {
+          "value": 249,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 250,
+          "expected_alarm": false,
+          "actual_alarm": false,
+          "passed": true
+        },
+        {
+          "value": 251,
+          "expected_alarm": true,
+          "actual_alarm": true,
+          "passed": true
+        }
+      ]
+    }
+  ],
+  "summary": "Observed demo threshold violations: temperature, cpu, packet_loss, latency. ML classification: anomaly. Root cause is not established; review evidence with an engineer.",
+  "llm_commentary_unverified": null,
+  "previous_incidents": [],
+  "trace": [
+    {
+      "tool": "detect_anomaly",
+      "status": "ok",
+      "duration_ms": 325.79
+    },
+    {
+      "tool": "inspect_logs",
+      "status": "ok",
+      "duration_ms": 0.03
+    },
+    {
+      "tool": "generate_tests",
+      "status": "ok",
+      "duration_ms": 0.01
+    },
+    {
+      "tool": "retrieve_docs",
+      "status": "ok",
+      "duration_ms": 3.77
+    },
+    {
+      "tool": "retrieve_docs",
+      "status": "ok",
+      "duration_ms": 0.43
+    },
+    {
+      "tool": "retrieve_docs",
+      "status": "ok",
+      "duration_ms": 0.42
+    },
+    {
+      "tool": "retrieve_docs",
+      "status": "ok",
+      "duration_ms": 0.46
+    }
+  ],
+  "duration_ms": 332.04
+}

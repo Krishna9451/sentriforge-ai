@@ -1,0 +1,2 @@
+# SF-TEMP — Simulated temperature alarm
+Temperature above 85 °C triggers the demo high-temperature alarm. Possible causes include a cooling simulation fault or increased simulated load; a reading alone does not establish a root cause. Verify sensor readings and alarm reporting. Test temperature at 84, 85 and 86 °C. The demo uses strict greater-than comparisons. Escalate to an authorized engineer; never modify real equipment.

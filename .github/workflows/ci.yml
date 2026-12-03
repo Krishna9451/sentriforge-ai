@@ -1,0 +1,26 @@
+name: SentriForge CI
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-advanced.txt
+      - run: python -m pytest -q
+      - run: python -m scripts.evaluate
+      - run: python -m scripts.mcp_smoke
+      - uses: actions/upload-artifact@v4
+        with:
+          name: evaluation
+          path: runtime/evaluation.json
+      - run: docker build --build-arg ADVANCED=true -t sentriforge-ai:test .
+      - name: Container smoke test
+        run: |
+          docker run -d --name sf-test -p 127.0.0.1:8000:8000 sentriforge-ai:test
+          trap 'docker logs sf-test; docker rm -f sf-test' EXIT
+          curl --fail --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/api/health
+          curl --fail -H 'Content-Type: application/json' -d '{"scenario":"mixed"}' http://127.0.0.1:8000/api/investigate
+
