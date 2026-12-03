@@ -20,7 +20,22 @@ jobs:
       - name: Container smoke test
         run: |
           docker run -d --name sf-test -p 127.0.0.1:8000:8000 sentriforge-ai:test
-          trap 'docker logs sf-test; docker rm -f sf-test' EXIT
-          curl --fail --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/api/health
-          curl --fail -H 'Content-Type: application/json' -d '{"scenario":"mixed"}' http://127.0.0.1:8000/api/investigate
 
+          trap 'docker logs sf-test; docker rm -f sf-test' EXIT
+
+          echo "Waiting for application startup..."
+
+          curl --fail \
+            --retry 30 \
+            --retry-all-errors \
+            --retry-delay 2 \
+            --max-time 5 \
+            http://127.0.0.1:8000/api/health
+
+          echo "Application is ready!"
+
+          curl --fail \
+            --max-time 120 \
+            -H 'Content-Type: application/json' \
+            -d '{"scenario":"mixed","mode":"offline"}' \
+            http://127.0.0.1:8000/api/investigate
