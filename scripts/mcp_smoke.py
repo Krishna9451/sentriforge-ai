@@ -9,7 +9,20 @@ async def main():
         async with ClientSession(read,write) as session:
             await session.initialize()
             tools={t.name for t in (await session.list_tools()).tools}
-            cases={'analyze_scenario':{'scenario':'mixed'},'search_manuals':{'query':'temperature alarm'},'propose_tests':{'scenario':'mixed'}}
+            cases = {
+                'analyze_scenario': {
+                    'scenario': 'mixed'
+                },
+                'search_manuals': {
+                    'query': 'temperature alarm'
+                 },
+                'propose_tests': {
+                    'scenario': 'mixed'
+                },
+                'get_alarm_details': {
+                    'sensor': 'temperature'
+                }
+}
             assert set(cases)<=tools, tools
             results={}
             for name,args in cases.items():

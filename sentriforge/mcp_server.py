@@ -5,8 +5,17 @@ from .ml import detect
 from .retrieval import get_kb
 from .qa import make_tests
 from .guardrails import check
+from .ontology import lookup_alarm, validate_ontology
 
 mcp=FastMCP('SentriForge AI')
+validate_ontology()
+
+@mcp.tool()
+def get_alarm_details(sensor: str) -> dict:
+    """Retrieve component and alarm details for a sensor
+    using the RDF ontology and SPARQL."""
+
+    return lookup_alarm(sensor)
 
 def reading(scenario):
     if scenario not in SCENARIOS: raise ValueError('Unknown demo scenario')
