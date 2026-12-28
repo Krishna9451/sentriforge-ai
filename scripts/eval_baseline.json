@@ -4,5 +4,8 @@
     "retrieval_hit_at_1": 1.0,
     "retrieval_hit_at_3": 1.0,
     "workflow_success": 1.0
+  },
+  "judge": {
+    "accuracy": 1.0
   }
 }

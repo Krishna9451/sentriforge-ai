@@ -3,12 +3,14 @@ import json
 import sys
 import math
 from pathlib import Path
+import argparse
 
 
 ROOT = Path(__file__).resolve().parent.parent
 
 BASELINE_PATH = ROOT / "scripts/eval_baseline.json"
 EVALUATION_PATH = ROOT / "runtime/evaluation.json"
+JUDGE_PATH = ROOT / "runtime/judge-evaluation.json"
 
 
 def load_json(path):
@@ -31,22 +33,55 @@ def validate_score(score, metric):
         raise ValueError(f"Score out of range: {metric}")
 
 
-def run_gate():
+def run_gate(judge=False):
 
     baseline = load_json(BASELINE_PATH)
-    evaluation = load_json(EVALUATION_PATH)
 
-    backend = evaluation["retrieval_backend"]
+    if judge:
 
-    thresholds = baseline[backend]
-    current_scores = evaluation["metrics"]
+        evaluation = load_json(JUDGE_PATH)
 
-    required_metrics = {
-        "guardrail_accuracy",
-        "retrieval_hit_at_1",
-        "retrieval_hit_at_3",
-        "workflow_success"
-    }
+        backend = "judge"
+
+        thresholds = baseline["judge"]
+
+        current_scores = {
+            "accuracy": evaluation["accuracy"]
+        }
+
+        required_metrics = {"accuracy"}
+
+        cases = evaluation["cases"]
+
+        if not isinstance(cases, list) or len(cases) != 4:
+            raise ValueError("Expected four judge calibration cases")
+
+        if any(type(case["passed"]) is not bool for case in cases):
+            raise ValueError("Invalid judge case result")
+
+        calculated_accuracy = sum(
+            case["passed"] for case in cases
+        ) / len(cases)
+
+        if evaluation["accuracy"] != calculated_accuracy:
+            raise ValueError("Inconsistent judge accuracy")
+
+    else:
+
+        evaluation = load_json(EVALUATION_PATH)
+
+        backend = evaluation["retrieval_backend"]
+
+        thresholds = baseline[backend]
+
+        current_scores = evaluation["metrics"]
+
+        required_metrics = {
+            "guardrail_accuracy",
+            "retrieval_hit_at_1",
+            "retrieval_hit_at_3",
+            "workflow_success"
+        }
 
     if not isinstance(thresholds, dict):
         raise ValueError("Invalid baseline format")
@@ -58,7 +93,7 @@ def run_gate():
     summary = [
         "## SentriForge AI Evaluation Report",
         "",
-    f"Retrieval Backend: {backend}",
+    f"Evaluation Suite: {backend}",
     "",
     "| Metric | Baseline | Current | Status |",
     "|--------|----------|---------|--------|"
@@ -106,7 +141,7 @@ def run_gate():
     if summary_file:
         with open(summary_file, "a", encoding="utf-8") as file:
             file.write("\n".join(summary) + "\n")
-            
+
     if regression_detected:
         print("\nEvaluation regression detected!")
         return 1
@@ -117,9 +152,22 @@ def run_gate():
 
 if __name__ == "__main__":
 
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--judge",
+        action="store_true",
+        help="Run live judge calibration regression gate"
+    )
+
+    args = parser.parse_args()
+
     try:
-        sys.exit(run_gate())
+
+        sys.exit(run_gate(judge=args.judge))
 
     except (OSError, ValueError, KeyError, TypeError) as error:
+
         print(f"Evaluation gate error: {error}")
+
         sys.exit(1)
