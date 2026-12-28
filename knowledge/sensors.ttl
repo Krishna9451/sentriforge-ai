@@ -1,0 +1,53 @@
+@prefix sf: <urn:sentriforge:> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+sf:Sensor a owl:Class .
+sf:Component a owl:Class .
+sf:Alarm a owl:Class .
+
+sf:monitors a owl:ObjectProperty .
+sf:triggers a owl:ObjectProperty .
+
+sf:temperature a sf:Sensor .
+sf:ThermalSystem a sf:Component .
+sf:HighTemperature a sf:Alarm .
+
+sf:temperature sf:monitors sf:ThermalSystem .
+sf:temperature sf:triggers sf:HighTemperature .
+
+# Pressure Sensor
+
+sf:pressure a sf:Sensor .
+sf:PressureSystem a sf:Component .
+sf:HighPressure a sf:Alarm .
+
+sf:pressure sf:monitors sf:PressureSystem .
+sf:pressure sf:triggers sf:HighPressure .
+
+
+# CPU Sensor
+
+sf:cpu a sf:Sensor .
+sf:Processor a sf:Component .
+sf:HighLoad a sf:Alarm .
+
+sf:cpu sf:monitors sf:Processor .
+sf:cpu sf:triggers sf:HighLoad .
+
+
+# Packet Loss Sensor
+
+sf:packet_loss a sf:Sensor .
+sf:Network a sf:Component .
+sf:CommunicationsWarning a sf:Alarm .
+
+sf:packet_loss sf:monitors sf:Network .
+sf:packet_loss sf:triggers sf:CommunicationsWarning .
+
+
+# Latency Sensor
+
+sf:latency a sf:Sensor .
+
+sf:latency sf:monitors sf:Network .
+sf:latency sf:triggers sf:CommunicationsWarning .
