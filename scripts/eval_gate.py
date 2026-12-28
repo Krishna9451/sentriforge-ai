@@ -1,3 +1,4 @@
+import os
 import json
 import sys
 import math
@@ -54,6 +55,14 @@ def run_gate():
         raise ValueError("Incomplete baseline configuration")
 
     regression_detected = False
+    summary = [
+        "## SentriForge AI Evaluation Report",
+        "",
+    f"Retrieval Backend: {backend}",
+    "",
+    "| Metric | Baseline | Current | Status |",
+    "|--------|----------|---------|--------|"
+]
 
     for metric, minimum_score in thresholds.items():
 
@@ -78,6 +87,26 @@ def run_gate():
             f"Minimum: {minimum_score:.2%}"
         )
 
+        icon = "✅" if status == "PASS" else "❌"
+
+        summary.append(
+            f"| {metric} | {minimum_score:.2%} | "
+            f"{current_score:.2%} | {icon} {status} |"
+        )
+
+        overall = "❌ FAILED" if regression_detected else "✅ PASSED"
+
+        overall = "❌ FAILED" if regression_detected else "✅ PASSED"
+
+    summary.append("")
+    summary.append(f"**Overall Result: {overall}**")
+
+    summary_file = os.getenv("GITHUB_STEP_SUMMARY")
+
+    if summary_file:
+        with open(summary_file, "a", encoding="utf-8") as file:
+            file.write("\n".join(summary) + "\n")
+            
     if regression_detected:
         print("\nEvaluation regression detected!")
         return 1
