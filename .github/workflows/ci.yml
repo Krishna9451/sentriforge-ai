@@ -21,6 +21,11 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-advanced.txt
 
       - name: Install dependencies
         run: pip install -r requirements-advanced.txt
@@ -45,8 +50,21 @@ jobs:
           path: runtime/evaluation.json
           retention-days: 14
 
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
       - name: Build Docker image
-        run: docker build --build-arg ADVANCED=true -t sentriforge-ai:test .
+        uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ./Dockerfile
+          tags: sentriforge-ai:test
+          build-args: |
+            ADVANCED=true
+          load: true
+          push: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       - name: Container smoke test
         run: |
