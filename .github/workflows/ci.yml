@@ -1,26 +1,63 @@
 name: SentriForge CI
+
 on: [push, pull_request]
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
+
+    env:
+      RETRIEVAL_BACKEND: tfidf
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - run: pip install -r requirements-advanced.txt
-      - run: python -m pytest -q
-      - run: python -m scripts.evaluate
-      - run: python -m scripts.mcp_smoke
-      - uses: actions/upload-artifact@v4
+
+      - name: Install dependencies
+        run: pip install -r requirements-advanced.txt
+
+      - name: Run unit tests
+        run: python -m pytest -q
+
+      - name: Run AI evaluations
+        run: python -m scripts.evaluate
+
+      - name: AI evaluation regression gate
+        run: python -m scripts.eval_gate
+
+      - name: Run MCP smoke tests
+        run: python -m scripts.mcp_smoke
+
+      - name: Upload evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
           name: evaluation
           path: runtime/evaluation.json
-      - run: docker build --build-arg ADVANCED=true -t sentriforge-ai:test .
+          retention-days: 14
+
+      - name: Build Docker image
+        run: docker build --build-arg ADVANCED=true -t sentriforge-ai:test .
+
       - name: Container smoke test
         run: |
           docker run -d --name sf-test -p 127.0.0.1:8000:8000 sentriforge-ai:test
-          trap 'docker logs sf-test; docker rm -f sf-test' EXIT
-          curl --fail --retry 12 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/api/health
-          curl --fail -H 'Content-Type: application/json' -d '{"scenario":"mixed"}' http://127.0.0.1:8000/api/investigate
 
+          trap 'docker logs sf-test; docker rm -f sf-test' EXIT
+
+          curl --fail --retry 12 --retry-connrefused --retry-delay 2 \
+            http://127.0.0.1:8000/api/health
+
+          curl --fail \
+            -H 'Content-Type: application/json' \
+            -d '{"scenario":"mixed","mode":"offline"}' \
+            http://127.0.0.1:8000/api/investigate
