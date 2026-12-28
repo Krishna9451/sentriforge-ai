@@ -5,6 +5,7 @@ from sentriforge.agent import Investigator
 from sentriforge.schemas import InvestigateRequest
 from sentriforge.store import Store
 from sentriforge.review import judge
+from sentriforge.config import MODEL
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as d:
@@ -15,5 +16,10 @@ if __name__=='__main__':
             outcome=judge(report,{'candidate':text})
             passed=outcome['verdict']==expected if expected=='supported' else outcome['verdict']!='supported'
             rows.append({'expected':expected,'candidate':text,'judge':outcome,'passed':passed})
-        result={'scope':'Four synthetic judge calibration cases; not a general faithfulness benchmark','accuracy':sum(r['passed'] for r in rows)/len(rows),'cases':rows}
+        result = {
+            "model": MODEL,
+            "scope": "Four synthetic judge calibration cases; not a general faithfulness benchmark",
+            "accuracy": sum(r["passed"] for r in rows) / len(rows),
+            "cases": rows
+        }
         path=Path('runtime/judge-evaluation.json'); path.parent.mkdir(exist_ok=True); path.write_text(json.dumps(result,indent=2)); print(json.dumps(result,indent=2))

@@ -1,6 +1,6 @@
 name: SentriForge CI
 
-on: [push, pull_request]
+on: [push, pull_request, workflow_dispatch]
 
 permissions:
   contents: read
@@ -91,3 +91,59 @@ jobs:
             -H 'Content-Type: application/json' \
             -d '{"scenario":"mixed","mode":"offline"}' \
             http://127.0.0.1:8000/api/investigate
+  judge-evaluation:
+    name: Live LLM Judge Evaluation
+
+    needs: test
+
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+
+    runs-on: ubuntu-latest
+
+    timeout-minutes: 10
+
+    env:
+      RETRIEVAL_BACKEND: tfidf
+      GROQ_MODEL: ${{ vars.GROQ_MODEL || 'openai/gpt-oss-20b' }}
+
+    steps:
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: 'pip'
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+            requirements-advanced.txt
+
+      - name: Install dependencies
+        run: pip install -r requirements-advanced.txt
+
+      - name: Run live judge calibration
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        run: |
+          if [ -z "$GROQ_API_KEY" ]; then
+            echo "::error::GROQ_API_KEY is missing"
+            exit 1
+          fi
+
+          echo "Judge model: $GROQ_MODEL" >> "$GITHUB_STEP_SUMMARY"
+
+          python -m scripts.judge_eval
+
+      - name: Judge regression gate
+        run: python -m scripts.eval_gate --judge
+
+      - name: Upload judge evaluation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: judge-evaluation
+          path: runtime/judge-evaluation.json
+          retention-days: 14
