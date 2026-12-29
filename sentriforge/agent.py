@@ -8,6 +8,8 @@ from .ml import detect
 from .retrieval import get_kb
 from .qa import make_tests
 from .guardrails import check, redact
+from .ontology import lookup_alarm
+from .simulator import FEATURES
 
 TOOLS = {
     'detect_anomaly': ('Analyze current sensor reading using the trained ML model.', {}),
@@ -15,8 +17,19 @@ TOOLS = {
     'retrieve_docs': ('Retrieve relevant local technical documentation.', {'query':{'type':'string','description':'Search terms for the simulated incident.'}}),
     'generate_tests': ('Generate allowlisted boundary test proposals; never execute.', {}),
     'recall_incidents': ('Retrieve summaries of previous investigations.', {}),
+    'lookup_alarm': (
+        'Retrieve the associated component and alarm '
+        'for a simulated sensor using the ontology.',
+        {
+            'sensor': {
+            'type': 'string',
+            'enum': FEATURES
+            }
+        }
+    ),
 }
 TOOL_SCHEMAS=[{'type':'function','function':{'name':name,'description':desc,'parameters':{'type':'object','properties':props,'required':list(props),'additionalProperties':False}}} for name,(desc,props) in TOOLS.items()]
+
 MAX_ROUNDS=4
 MAX_CALLS=8
 
@@ -41,7 +54,16 @@ class Investigator:
             t=time.perf_counter(); calls+=1
             if name not in TOOLS or not isinstance(args,dict) or set(args)!=set(TOOLS.get(name,('',{}))[1]):
                 out={'error':'Invalid or disallowed tool arguments'}
+            
             elif name=='detect_anomaly': out=detect(reading)
+            elif name == 'lookup_alarm':
+                sensor = args['sensor']
+
+                if not isinstance(sensor, str) or sensor not in FEATURES:
+                    out = {'error': 'Invalid sensor'}
+
+                else:
+                    out = lookup_alarm(sensor)
             elif name=='inspect_logs': out=logs(reading)
             elif name=='generate_tests': out=make_tests(reading)
             elif name=='retrieve_docs':
